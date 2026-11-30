@@ -72,6 +72,7 @@ class HDMM:
             self.strategy = best_strat.strategy()
            
     def run(self, pychor_parties, x_parts):
+        # Instantiate all needed variables/values
         A = self.strategy
         A1 = A.pinv()
         x_final = []
@@ -84,16 +85,25 @@ class HDMM:
         server = pychor.Party("server")
         num_clients = len(pychor_parties) + 1
         std_dev = (GAMMA * DELTA) / np.sqrt(2*(1-THETA)*num_clients*rho)
+
+        # Encode
         for index, x_part in enumerate(x_parts):
             x_local = pychor_parties[index].constant(x_part)
             meas_vec = pychor.locally(lambda data: A.dot(data), x_local)
             meas_vec_scaled = pychor.locally(lambda meas: (meas * GAMMA).astype(int), meas_vec)
             noisy_val = pychor.locally(lambda meas, scaled: scaled + (self.prng.normal(loc=0.0, scale=std_dev, size=len(meas)).astype(int)), meas_vec, meas_vec_scaled)
             encoded = pychor.locally(lambda val: val % P, noisy_val)
-
             encoded.send(src=pychor_parties[index], dest=server)
             pychor.locally(lambda a: x_final.append(np.asarray(a)), encoded.only(server))
-        self.ans = np.asarray(x_final).sum(axis=0)
+
+        # Decode
+        encoded_vector = np.asarray(x_final).sum(axis=0)
+        for idx, x in enumerate(encoded_vector):
+            if(x <= (P - 1) / 2):
+                encoded_vector[idx] = x
+            else:
+                encoded_vector[idx] = x - P
+        self.ans = encoded_vector / GAMMA
         self.xest = A1.dot(self.ans)
         return self.xest 
  
