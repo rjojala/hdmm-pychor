@@ -80,6 +80,7 @@ class HDMM:
         delta = 10e-5
         DELTA = self.strategy.sensitivity()
         rho = (np.sqrt(np.log(1 / delta) + self.eps) - np.sqrt(np.log(1 / delta)))**2
+        P = 2**31 - 1
         server = pychor.Party("server")
         num_clients = len(pychor_parties) + 1
         std_dev = (GAMMA * DELTA) / np.sqrt(2*(1-THETA)*num_clients*rho)
