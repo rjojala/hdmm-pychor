@@ -83,14 +83,14 @@ class HDMM:
         rho = (np.sqrt(np.log(1 / delta) + self.eps) - np.sqrt(np.log(1 / delta)))**2
         P = 2**31 - 1
         server = pychor.Party("server")
-        num_clients = len(pychor_parties) + 1
+        num_clients = len(pychor_parties)
         std_dev = (GAMMA * DELTA) / np.sqrt(2*(1-THETA)*num_clients*rho)
 
         # Encode
         for index, x_part in enumerate(x_parts):
             x_local = pychor_parties[index].constant(x_part)
             meas_vec = pychor.locally(lambda data: A.dot(data), x_local)
-            meas_vec_scaled = pychor.locally(lambda meas: (meas * GAMMA).astype(int), meas_vec)
+            meas_vec_scaled = pychor.locally(lambda meas: np.floor(meas * GAMMA).astype(int), meas_vec)
             noisy_val = pychor.locally(lambda meas, scaled: scaled + (self.prng.normal(loc=0.0, scale=std_dev, size=len(meas)).astype(int)), meas_vec, meas_vec_scaled)
             encoded = pychor.locally(lambda val: val % P, noisy_val)
             encoded.send(src=pychor_parties[index], dest=server)
