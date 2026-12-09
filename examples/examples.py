@@ -28,8 +28,10 @@ def example2():
     # Make k copies of the data (x)
     # We can do this because the data is 0, so the split will be a vectorized version of the dataset where the length of the splitted vector will be the same as x and it will all be 0 because the data is 0.
     x_parts = [np.copy(x) for party in parties]
-    with pychor.SimulationBackend(parties=parties):
-        xest = M.run(parties, x_parts)
+
+    server = pychor.Party("server")
+    with pychor.SimulationBackend(parties=parties + [server]):
+        xest = M.run(parties, server, x_parts)
     
     print(np.sum((xest - 0)**2))
 

@@ -71,7 +71,7 @@ class HDMM:
                     best_strat = pid
             self.strategy = best_strat.strategy()
            
-    def run(self, pychor_parties, x_parts):
+    def run(self, pychor_parties, server, x_parts):
         # Instantiate all needed variables/values
         A = self.strategy
         A1 = A.pinv()
@@ -82,7 +82,6 @@ class HDMM:
         DELTA = self.strategy.sensitivity()
         rho = (np.sqrt(np.log(1 / delta) + self.eps) - np.sqrt(np.log(1 / delta)))**2
         P = 2**31 - 1
-        server = pychor.Party("server")
         num_clients = len(pychor_parties)
         std_dev = (GAMMA * DELTA) / np.sqrt(2*(1-THETA)*num_clients*rho)
 
@@ -97,7 +96,7 @@ class HDMM:
             pychor.locally(lambda a: x_final.append(np.asarray(a)), encoded.only(server))
 
         # Decode
-        encoded_vector = np.asarray(x_final).sum(axis=0)
+        encoded_vector = np.asarray(x_final).sum(axis=0) % P
         for idx, x in enumerate(encoded_vector):
             if(x <= (P - 1) / 2):
                 encoded_vector[idx] = x
