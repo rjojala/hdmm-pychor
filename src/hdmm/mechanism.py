@@ -71,15 +71,15 @@ class HDMM:
                     best_strat = pid
             self.strategy = best_strat.strategy()
            
-    def run(self, pychor_parties, server, x_parts):
+    def run(self, pychor_parties, server, x_parts, strategy):
         # Instantiate all needed variables/values
-        A = self.strategy
+        A = strategy
         A1 = A.pinv()
         x_final = []
         GAMMA = 1000
         THETA = 0.01
         delta = 10e-5
-        DELTA = self.strategy.sensitivity()
+        DELTA = strategy.sensitivity()
         rho = (np.sqrt(np.log(1 / delta) + self.eps) - np.sqrt(np.log(1 / delta)))**2
         P = 2**31 - 1
         num_clients = len(pychor_parties)
